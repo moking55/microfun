@@ -27,10 +27,11 @@ export class BreadSliceScene extends Phaser.Scene {
     this.piece = { start: 0, width: this.textures.get('bs-bread').getSourceImage().width }
 
     this.add.image(0, 0, 'bs-bg').setOrigin(0).setDisplaySize(width, height)
-    this.bread = this.add.image(0, BREAD_Y, 'bs-bread').setOrigin(0)
+    // The bread image never moves; cuts only crop it, so the kept piece stays where it was
+    this.bread = this.add.image(this.cx - this.piece.width / 2, BREAD_Y, 'bs-bread').setOrigin(0)
     this.breadH = this.bread.height
-    this.showPiece()
 
+    this.guide = this.drawGuide()
     this.knife = this.add.image(this.cx, BREAD_Y + LOAF_TOP - KNIFE_GAP, 'bs-knife').setOrigin(0.5, 1)
     this.counter = this.add.text(width - 32, 56, '', { ...TEXT_STYLE, fontSize: '44px' }).setOrigin(1, 0.5)
     this.hint = this.add.text(this.cx, 1080, 'แตะเพื่อตัด', { ...TEXT_STYLE, fontSize: '48px' }).setOrigin(0.5)
@@ -41,14 +42,21 @@ export class BreadSliceScene extends Phaser.Scene {
     addBackButton(this)
   }
 
-  pieceLeft() {
-    return this.cx - this.piece.width / 2
+  // Dashed vertical line showing where the knife will cut; drawn at x=0 and moved with the knife
+  drawGuide() {
+    const g = this.add.graphics().lineStyle(4, 0xffffff, 0.9)
+    for (let y = BREAD_Y + LOAF_TOP - KNIFE_GAP; y < BREAD_Y + LOAF_BOTTOM + 16; y += 20) {
+      g.lineBetween(0, y, 0, Math.min(y + 12, BREAD_Y + LOAF_BOTTOM + 16))
+    }
+    return g
   }
 
-  // Show only this.piece's span of the texture, centred on screen
-  showPiece() {
-    this.bread.setCrop(this.piece.start, 0, this.piece.width, this.breadH)
-    this.bread.x = this.pieceLeft() - this.piece.start
+  update() {
+    this.guide.x = this.knife.x
+  }
+
+  pieceLeft() {
+    return this.bread.x + this.piece.start
   }
 
   startSweep() {
@@ -74,6 +82,7 @@ export class BreadSliceScene extends Phaser.Scene {
     this.busy = true
     this.sweep.stop()
     this.hint.setVisible(false)
+    this.guide.setVisible(false)
 
     const offset = this.knife.x - this.pieceLeft()
     const { kept, dropped, droppedSide } = cutPiece(this.piece, offset)
@@ -89,13 +98,7 @@ export class BreadSliceScene extends Phaser.Scene {
         this.dropPiece(dropped, textureX, droppedSide)
         this.piece = kept
         this.bread.setCrop(kept.start, 0, kept.width, this.breadH)
-        this.tweens.add({
-          targets: this.bread,
-          x: this.pieceLeft() - kept.start,
-          duration: 300,
-          ease: 'Cubic.Out',
-          onComplete: () => this.afterCut()
-        })
+        this.time.delayedCall(250, () => this.afterCut()) // let the dropped piece clear before the knife moves again
       }
     })
   }
@@ -120,6 +123,7 @@ export class BreadSliceScene extends Phaser.Scene {
     this.updateCounter()
     if (this.cuts >= TOTAL_CUTS) return this.finish()
     this.busy = false
+    this.guide.setVisible(true)
     this.startSweep()
   }
 
