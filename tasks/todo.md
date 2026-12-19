@@ -77,7 +77,8 @@
 
 **Acceptance criteria:**
 - [x] `dist/` มี manifest และ service worker
-- [x] DevTools > Application แสดงว่า installable ไม่มี warning ของ manifest
+- [ ] DevTools > Application แสดงว่า installable ไม่มี warning ของ manifest
+  (ตรวจแล้วเฉพาะเงื่อนไข: manifest ครบ, icon 200 ทั้งคู่, SW active และควบคุมหน้า, secure context — ยังไม่ได้เห็นหน้า Manifest ใน DevTools เจ้าของตรวจที่ Checkpoint B)
 - [x] เปิดผ่าน `npm run preview` แล้วตั้ง offline โหลดหน้าซ้ำได้
 
 **Verification:**
