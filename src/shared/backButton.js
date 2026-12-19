@@ -12,5 +12,8 @@ export function addBackButton(scene) {
     .setScrollFactor(0)
     .setDepth(1000)
     .setInteractive({ useHandCursor: true })
-    .on('pointerup', () => scene.scene.start('menu'))
+    .on('pointerup', (pointer, x, y, event) => {
+      event.stopPropagation() // keep the game's own scene-wide tap handler from counting this tap
+      scene.scene.start('menu')
+    })
 }

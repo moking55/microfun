@@ -1,5 +1,6 @@
 import Phaser from 'phaser'
 import { FONT } from '../shared/font.js'
+import { getHighScore } from '../shared/highScore.js'
 
 const HEADER_H = 200
 const MARGIN = 32
@@ -42,10 +43,16 @@ export class MenuScene extends Phaser.Scene {
           if (pointer.getDistance() < TAP_SLOP) this.scene.start(g.id)
         })
       this.add.text(cx, y + 110, g.emoji, { fontSize: '110px', padding: { y: 16 } }).setOrigin(0.5)
-      this.add.text(cx, y + 230, g.title, {
+      this.add.text(cx, y + 215, g.title, {
         fontFamily: FONT, fontSize: '34px', color: '#ffffff', padding: { y: 8 },
         align: 'center', wordWrap: { width: cardW - 24 }
       }).setOrigin(0.5)
+      const best = getHighScore(g.id)
+      if (best !== null) {
+        this.add.text(cx, y + 272, `★ ${best}`, {
+          fontFamily: FONT, fontSize: '30px', color: '#ffd166', padding: { y: 6 }
+        }).setOrigin(0.5)
+      }
     })
 
     const rows = Math.ceil(games.length / 2)
