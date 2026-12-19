@@ -1,7 +1,7 @@
 import Phaser from 'phaser'
 import { addBackButton } from '../../shared/backButton.js'
 import { FONT } from '../../shared/font.js'
-import { TOTAL_CUTS, cutPiece, knifeRange, sweepPeriod } from './slice.js'
+import { TOTAL_CUTS, cutPiece, sweepPeriod } from './slice.js'
 import breadUrl from './assets/bread.png'
 import knifeUrl from './assets/knife.png'
 import backgroundUrl from './assets/background.png'
@@ -24,6 +24,8 @@ export class BreadSliceScene extends Phaser.Scene {
     this.cx = width / 2
     this.cuts = 0
     this.busy = false
+    this.sweeping = false
+    this.dir = 1
     this.piece = { start: 0, width: this.textures.get('bs-bread').getSourceImage().width }
 
     this.add.image(0, 0, 'bs-bg').setOrigin(0).setDisplaySize(width, height)
@@ -32,7 +34,7 @@ export class BreadSliceScene extends Phaser.Scene {
     this.breadH = this.bread.height
 
     this.guide = this.drawGuide()
-    this.knife = this.add.image(this.cx, BREAD_Y + LOAF_TOP - KNIFE_GAP, 'bs-knife').setOrigin(0.5, 1)
+    this.knife = this.add.image(0, BREAD_Y + LOAF_TOP - KNIFE_GAP, 'bs-knife').setOrigin(0.5, 1)
     this.counter = this.add.text(width - 32, 56, '', { ...TEXT_STYLE, fontSize: '44px' }).setOrigin(1, 0.5)
     this.hint = this.add.text(this.cx, 1080, 'แตะเพื่อตัด', { ...TEXT_STYLE, fontSize: '48px' }).setOrigin(0.5)
     this.updateCounter()
@@ -51,7 +53,16 @@ export class BreadSliceScene extends Phaser.Scene {
     return g
   }
 
-  update() {
+  // Knife sweeps edge to edge of the screen at constant speed, bouncing at the edges
+  update(time, delta) {
+    if (this.sweeping) {
+      const { width } = this.scale
+      const speed = (2 * width) / sweepPeriod(this.cuts) // px per ms
+      let x = this.knife.x + this.dir * speed * delta
+      if (x >= width) { x = 2 * width - x; this.dir = -1 }
+      if (x <= 0) { x = -x; this.dir = 1 }
+      this.knife.x = x
+    }
     this.guide.x = this.knife.x
   }
 
@@ -60,17 +71,8 @@ export class BreadSliceScene extends Phaser.Scene {
   }
 
   startSweep() {
-    const { min, max } = knifeRange(this.piece.width)
-    const left = this.pieceLeft()
-    this.knife.x = left + min
-    this.sweep = this.tweens.add({
-      targets: this.knife,
-      x: left + max,
-      duration: sweepPeriod(this.cuts) / 2,
-      ease: 'Sine.InOut',
-      yoyo: true,
-      repeat: -1
-    })
+    this.sweeping = true
+    this.guide.setVisible(true)
   }
 
   updateCounter() {
@@ -80,12 +82,11 @@ export class BreadSliceScene extends Phaser.Scene {
   cut() {
     if (this.busy || this.cuts >= TOTAL_CUTS) return
     this.busy = true
-    this.sweep.stop()
+    this.sweeping = false
     this.hint.setVisible(false)
     this.guide.setVisible(false)
 
-    const offset = this.knife.x - this.pieceLeft()
-    const { kept, dropped, droppedSide } = cutPiece(this.piece, offset)
+    const result = cutPiece(this.piece, this.knife.x - this.pieceLeft())
     const textureX = this.bread.x
 
     this.tweens.add({
@@ -95,6 +96,11 @@ export class BreadSliceScene extends Phaser.Scene {
       yoyo: true,
       hold: 40,
       onComplete: () => {
+        if (!result) { // missed the bread: nothing cut, not counted
+          this.busy = false
+          return this.startSweep()
+        }
+        const { kept, dropped, droppedSide } = result
         this.dropPiece(dropped, textureX, droppedSide)
         this.piece = kept
         this.bread.setCrop(kept.start, 0, kept.width, this.breadH)
@@ -123,7 +129,6 @@ export class BreadSliceScene extends Phaser.Scene {
     this.updateCounter()
     if (this.cuts >= TOTAL_CUTS) return this.finish()
     this.busy = false
-    this.guide.setVisible(true)
     this.startSweep()
   }
 
