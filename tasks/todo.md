@@ -94,7 +94,7 @@
 - [ ] เจ้าของดูผลบนเครื่องแล้วอนุมัติ
 - [ ] ได้คำตอบ: repo public ได้ไหม, ชื่อ repo, ใครสร้าง
 
-## Task 6: Deploy GitHub Pages
+## Task 6: Deploy GitHub Pages — พักไว้ (2026-12-20 เจ้าของสั่งข้ามไปก่อน)
 **Description:** เพิ่ม GitHub Actions workflow ที่ build แล้ว publish `dist/` เมื่อ push เข้า `main` จากนั้นสร้าง repo, push, เปิด Pages — สามขั้นหลังต้องได้รับอนุญาตจากเจ้าของก่อนทำ
 
 **Acceptance criteria:**
