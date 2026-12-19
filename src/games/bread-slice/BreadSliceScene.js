@@ -2,19 +2,27 @@ import Phaser from 'phaser'
 import { addBackButton } from '../../shared/backButton.js'
 import { FONT } from '../../shared/font.js'
 import { TOTAL_CUTS, cutPiece, sweepPeriod } from './slice.js'
-import breadUrl from './assets/bread.png'
+import { THEMES } from './themes.js'
+import { LEVEL_COUNT, getUnlocked, completeLevel } from './progress.js'
+import { drawLevelSelect } from './levelSelect.js'
 import knifeUrl from './assets/knife.png'
 import backgroundUrl from './assets/background.png'
 
-const BREAD_Y = 760         // top edge of the bread image on screen
-const LOAF_TOP = 57         // bread.png has transparent padding; the loaf itself spans y 57..162
-const LOAF_BOTTOM = 162
-const KNIFE_GAP = 90        // space between knife tip and loaf while sweeping
+const BREAD_Y = 760         // top edge of the item image on screen
+const KNIFE_GAP = 90        // space between knife tip and item while sweeping
 const TEXT_STYLE = { fontFamily: FONT, color: '#ffffff', stroke: '#3b2412', strokeThickness: 8, padding: { y: 8 } }
 
 export class BreadSliceScene extends Phaser.Scene {
+  // data.level (1-based) starts that level; without it the level select screen is shown
+  init(data) {
+    this.level = data?.level ?? null
+    // Phaser reuses the previous start() data when the next start passes none, which would drop the
+    // player straight into the last level instead of level select; clear it whenever the scene stops.
+    this.events.once('shutdown', () => { this.sys.settings.data = {} })
+  }
+
   preload() {
-    this.load.image('bs-bread', breadUrl)
+    for (const t of THEMES) this.load.image(t.textureKey, t.url)
     this.load.image('bs-knife', knifeUrl)
     this.load.image('bs-bg', backgroundUrl)
   }
@@ -22,39 +30,51 @@ export class BreadSliceScene extends Phaser.Scene {
   create() {
     const { width, height } = this.scale
     this.cx = width / 2
+    this.add.image(0, 0, 'bs-bg').setOrigin(0).setDisplaySize(width, height)
+    addBackButton(this)
+
+    if (this.level === null) {
+      drawLevelSelect(this, THEMES, getUnlocked(this.scene.key), level => this.scene.restart({ level }))
+      return
+    }
+    this.startLevel()
+  }
+
+  startLevel() {
+    const { width } = this.scale
+    this.theme = THEMES[this.level - 1]
     this.cuts = 0
     this.busy = false
     this.sweeping = false
     this.dir = 1
-    this.piece = { start: 0, width: this.textures.get('bs-bread').getSourceImage().width }
+    this.piece = { start: 0, width: this.textures.get(this.theme.textureKey).getSourceImage().width }
 
-    this.add.image(0, 0, 'bs-bg').setOrigin(0).setDisplaySize(width, height)
-    // The bread image never moves; cuts only crop it, so the kept piece stays where it was
-    this.bread = this.add.image(this.cx - this.piece.width / 2, BREAD_Y, 'bs-bread').setOrigin(0)
+    // The item image never moves; cuts only crop it, so the kept piece stays where it was
+    this.bread = this.add.image(this.cx - this.piece.width / 2, BREAD_Y, this.theme.textureKey).setOrigin(0)
     this.breadH = this.bread.height
 
     this.guide = this.drawGuide()
-    this.knife = this.add.image(0, BREAD_Y + LOAF_TOP - KNIFE_GAP, 'bs-knife').setOrigin(0.5, 1)
+    this.knife = this.add.image(0, BREAD_Y + this.theme.top - KNIFE_GAP, 'bs-knife').setOrigin(0.5, 1)
     this.counter = this.add.text(width - 32, 56, '', { ...TEXT_STYLE, fontSize: '44px' }).setOrigin(1, 0.5)
     this.hint = this.add.text(this.cx, 1080, 'แตะเพื่อตัด', { ...TEXT_STYLE, fontSize: '48px' }).setOrigin(0.5)
     this.updateCounter()
     this.startSweep()
 
     this.input.on('pointerup', () => this.cut())
-    addBackButton(this)
   }
 
   // Dashed vertical line showing where the knife will cut; drawn at x=0 and moved with the knife
   drawGuide() {
+    const from = BREAD_Y + this.theme.top - KNIFE_GAP
+    const to = BREAD_Y + this.theme.bottom + 16
     const g = this.add.graphics().lineStyle(4, 0xffffff, 0.9)
-    for (let y = BREAD_Y + LOAF_TOP - KNIFE_GAP; y < BREAD_Y + LOAF_BOTTOM + 16; y += 20) {
-      g.lineBetween(0, y, 0, Math.min(y + 12, BREAD_Y + LOAF_BOTTOM + 16))
-    }
+    for (let y = from; y < to; y += 20) g.lineBetween(0, y, 0, Math.min(y + 12, to))
     return g
   }
 
   // Knife sweeps edge to edge of the screen at constant speed, bouncing at the edges
   update(time, delta) {
+    if (!this.knife) return // level select screen
     if (this.sweeping) {
       const { width } = this.scale
       const speed = (2 * width) / sweepPeriod(this.cuts) // px per ms
@@ -76,7 +96,7 @@ export class BreadSliceScene extends Phaser.Scene {
   }
 
   updateCounter() {
-    this.counter.setText(`ตัด ${this.cuts}/${TOTAL_CUTS}`)
+    this.counter.setText(`ด่าน ${this.level}  ตัด ${this.cuts}/${TOTAL_CUTS}`)
   }
 
   cut() {
@@ -91,12 +111,12 @@ export class BreadSliceScene extends Phaser.Scene {
 
     this.tweens.add({
       targets: this.knife,
-      y: BREAD_Y + LOAF_BOTTOM + 16,
+      y: BREAD_Y + this.theme.bottom + 16,
       duration: 110, // longer drop now that the knife rests higher
       yoyo: true,
       hold: 40,
       onComplete: () => {
-        if (!result) return this.finish('พลาด!', 'เริ่มใหม่') // missed the bread: game over
+        if (!result) return this.finishLose() // missed the item: game over
         const { kept, dropped, droppedSide } = result
         this.dropPiece(dropped, textureX, droppedSide)
         this.piece = kept
@@ -107,7 +127,7 @@ export class BreadSliceScene extends Phaser.Scene {
   }
 
   dropPiece(piece, textureX, side) {
-    const img = this.add.image(textureX, BREAD_Y, 'bs-bread').setOrigin(0)
+    const img = this.add.image(textureX, BREAD_Y, this.theme.textureKey).setOrigin(0)
       .setCrop(piece.start, 0, piece.width, this.breadH)
     this.tweens.add({
       targets: img,
@@ -124,23 +144,41 @@ export class BreadSliceScene extends Phaser.Scene {
   afterCut() {
     this.cuts++
     this.updateCounter()
-    if (this.cuts >= TOTAL_CUTS) return this.finish()
+    if (this.cuts >= TOTAL_CUTS) return this.finishWin()
     this.busy = false
     this.startSweep()
   }
 
-  // busy stays true from cut(), so further taps are ignored until restart
-  finish(title = 'ตัดครบแล้ว!', buttonLabel = 'เล่นอีกครั้ง') {
+  finishWin() {
+    completeLevel(this.scene.key, this.level)
+    const last = this.level >= LEVEL_COUNT
+    this.showEnd(last ? 'ผ่านครบทุกด่าน!' : 'ผ่านด่าน!', [
+      ...(last ? [] : [['ด่านถัดไป', () => this.scene.restart({ level: this.level + 1 })]]),
+      ['เลือกด่าน', () => this.scene.restart()]
+    ])
+  }
+
+  finishLose() {
+    this.showEnd('พลาด!', [
+      ['เริ่มใหม่', () => this.scene.restart({ level: this.level })],
+      ['เลือกด่าน', () => this.scene.restart()]
+    ])
+  }
+
+  // busy stays true from cut(), so further taps are ignored until a button is pressed
+  showEnd(title, buttons) {
     this.knife.setVisible(false)
     this.add.text(this.cx, 440, title, { ...TEXT_STYLE, fontSize: '72px' }).setOrigin(0.5)
-    this.add.text(this.cx, 1080, buttonLabel, {
-      fontFamily: FONT, fontSize: '48px', color: '#3b2412', backgroundColor: '#ffd166', padding: { x: 48, y: 20 }
-    })
-      .setOrigin(0.5)
-      .setInteractive({ useHandCursor: true })
-      .on('pointerup', (pointer, x, y, event) => {
-        event.stopPropagation()
-        this.scene.restart()
+    buttons.forEach(([label, onClick], i) => {
+      this.add.text(this.cx, 1030 + i * 130, label, {
+        fontFamily: FONT, fontSize: '48px', color: '#3b2412', backgroundColor: '#ffd166', padding: { x: 48, y: 20 }
       })
+        .setOrigin(0.5)
+        .setInteractive({ useHandCursor: true })
+        .on('pointerup', (pointer, x, y, event) => {
+          event.stopPropagation()
+          onClick()
+        })
+    })
   }
 }

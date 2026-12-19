@@ -24,3 +24,4 @@ const game = new Phaser.Game({
 // Folder name is the scene key; scenes start only when picked from the menu
 for (const { id, scene } of games) game.scene.add(id, scene, false)
 game.registry.set('games', games)
+if (import.meta.env.DEV) window.__game = game // lets browser checks drive scenes; stripped from production builds
