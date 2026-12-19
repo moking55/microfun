@@ -1,12 +1,14 @@
 import Phaser from 'phaser'
 import { MenuScene } from './menu/MenuScene.js'
+import { buildRegistry } from './registry.js'
 
-// Logical screen size; every scene lays out from this.scale.width/height, never fixed numbers
 // 720x1280 (not 360x640) so FIT downscales on 2x phones instead of upscaling into blur
 export const GAME_WIDTH = 720
 export const GAME_HEIGHT = 1280
 
-new Phaser.Game({
+const games = buildRegistry(import.meta.glob('./games/*/index.js', { eager: true }))
+
+const game = new Phaser.Game({
   type: Phaser.AUTO,
   parent: 'game',
   backgroundColor: '#14121f',
@@ -18,3 +20,7 @@ new Phaser.Game({
   },
   scene: [MenuScene]
 })
+
+// Folder name is the scene key; scenes start only when picked from the menu
+for (const { id, scene } of games) game.scene.add(id, scene, false)
+game.registry.set('games', games)
