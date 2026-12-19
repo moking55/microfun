@@ -80,5 +80,6 @@ src/
 ## สถานะ
 
 - โครงหลัก, PWA, เกม `bread-slice` (4 ด่านธีม) เสร็จแล้ว
-- Deploy ขึ้น GitHub Pages (Task 6) ค้าง: repo `moking55/microfun` (public) สร้างและ push แล้ว, Pages ตั้ง source เป็น GitHub Actions แล้ว แต่ workflow ไม่รันเพราะบัญชี GitHub ถูกล็อคจากปัญหา billing (2026-12-20) แก้ billing แล้วสั่ง `gh run rerun` หรือ push ใหม่
+- Deploy อยู่บน Vercel: https://microfun-beryl.vercel.app (โปรเจกต์ `microfun`, ผูกกับ repo `moking55/microfun`) deploy ใหม่ด้วย `npx vercel@latest deploy --prod --yes` (Vercel CLI ตัว global ในเครื่องเก่าเกิน ใช้ไม่ได้)
+- GitHub Pages ใช้ไม่ได้: workflow `deploy.yml` ไม่รันเพราะบัญชี GitHub ถูกล็อคจากปัญหา billing (2026-12-20)
 - ยังไม่เคยทดสอบบนมือถือจริง ความเร็วมีดในเกมตัดขนมปังยังเป็นค่าประมาณ
