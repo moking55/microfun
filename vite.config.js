@@ -26,8 +26,8 @@ export default defineConfig({
         ]
       },
       workbox: {
-        // manifest and its icons are precached by the plugin itself
-        globPatterns: ['**/*.{js,css,html}'],
+        // manifest and its icons are precached by the plugin itself; assets/ holds images imported by games
+        globPatterns: ['**/*.{js,css,html}', 'assets/**/*.{png,jpg,webp,svg,mp3,ogg}'],
         // Phaser alone is ~1.5 MB; default 2 MiB limit would silently skip a bigger bundle later
         maximumFileSizeToCacheInBytes: 5 * 1024 * 1024
       }
