@@ -7,13 +7,13 @@
 **Description:** อ่านเอกสาร Phaser 4 (Scene, Scale, input) ก่อน แล้ว `git init` (branch `main`), ติดตั้ง phaser กับ vite, สร้างหน้าเดียวที่แสดง MenuScene เปล่ามีหัวข้อ "MicroFun" ในจอ 720x1280 แบบ FIT
 
 **Acceptance criteria:**
-- [ ] `npm run dev` เปิดแล้วเห็น "MicroFun" จัดกลาง ขยายพอดีจอมือถือแนวตั้ง
-- [ ] ไม่มี error ใน console
-- [ ] `node_modules` และ `dist` ไม่ถูก commit
+- [x] `npm run dev` เปิดแล้วเห็น "MicroFun" จัดกลาง ขยายพอดีจอมือถือแนวตั้ง
+- [x] ไม่มี error ใน console
+- [x] `node_modules` และ `dist` ไม่ถูก commit
 
 **Verification:**
-- [ ] Build: `npm run build`
-- [ ] Manual: เปิดในเบราว์เซอร์ขนาดมือถือ ดูหน้าจอและ console
+- [x] Build: `npm run build`
+- [x] Manual: เปิดในเบราว์เซอร์ขนาดมือถือ ดูหน้าจอและ console
 
 **Dependencies:** None
 **Files:** `.gitignore`, `package.json`, `index.html`, `vite.config.js`, `src/main.js`, `src/menu/MenuScene.js`
@@ -23,13 +23,13 @@
 **Description:** `registry.js` แปลงผล `import.meta.glob` เป็นรายการ `{ id, title, emoji, scene }` เรียงตาม id ข้าม folder ที่ export ผิดรูปแบบพร้อม `console.warn` `main.js` ลงทะเบียน scene ของทุกเกม
 
 **Acceptance criteria:**
-- [ ] id มาจากชื่อ folder, ไม่มี `emoji` ได้ 🎮
-- [ ] Module ที่ไม่มี `title` หรือ `scene` ถูกข้าม ไม่ throw
-- [ ] `src/games/` ว่างได้รายการว่าง แอปยังเปิดได้
+- [x] id มาจากชื่อ folder, ไม่มี `emoji` ได้ 🎮
+- [x] Module ที่ไม่มี `title` หรือ `scene` ถูกข้าม ไม่ throw
+- [x] `src/games/` ว่างได้รายการว่าง แอปยังเปิดได้
 
 **Verification:**
-- [ ] Tests: `npm test`
-- [ ] Build: `npm run build`
+- [x] Tests: `npm test`
+- [x] Build: `npm run build`
 
 **Dependencies:** Task 1
 **Files:** `src/registry.js`, `src/registry.test.js`, `src/main.js`, `package.json` (script test)
@@ -39,13 +39,13 @@
 **Description:** MenuScene แสดงการ์ด 2 คอลัมน์จาก registry (emoji, ชื่อ) เลื่อนขึ้นลงได้ แตะแล้วเข้า scene ของเกม `addBackButton(scene)` พากลับเมนู ไม่มีเกมแสดง "ยังไม่มีเกม"
 
 **Acceptance criteria:**
-- [ ] ไม่มีเกม: เห็นข้อความ "ยังไม่มีเกม"
-- [ ] สร้าง folder เกมทดลอง: การ์ดขึ้นโดยไม่แก้ไฟล์อื่น แตะแล้วเข้าเกม กดปุ่มกลับแล้วกลับเมนู
-- [ ] การลากเพื่อเลื่อนไม่ถูกนับเป็นการแตะการ์ด; ข้อความไทยและ emoji แสดงถูกต้อง
+- [x] ไม่มีเกม: เห็นข้อความ "ยังไม่มีเกม"
+- [x] สร้าง folder เกมทดลอง: การ์ดขึ้นโดยไม่แก้ไฟล์อื่น แตะแล้วเข้าเกม กดปุ่มกลับแล้วกลับเมนู
+- [x] การลากเพื่อเลื่อนไม่ถูกนับเป็นการแตะการ์ด; ข้อความไทยและ emoji แสดงถูกต้อง
 
 **Verification:**
-- [ ] Manual: ทดสอบด้วย folder เกมทดลอง 1 เกม, 7 เกม (ต้องเลื่อน), และ 1 folder ที่ export ผิด แล้วลบ folder ทดลองทิ้งก่อน commit
-- [ ] Tests + build: `npm test`, `npm run build`
+- [x] Manual: ทดสอบด้วย folder เกมทดลอง 1 เกม, 7 เกม (ต้องเลื่อน), และ 1 folder ที่ export ผิด แล้วลบ folder ทดลองทิ้งก่อน commit
+- [x] Tests + build: `npm test`, `npm run build`
 
 **Dependencies:** Task 2
 **Files:** `src/menu/MenuScene.js`, `src/shared/backButton.js`
@@ -55,22 +55,22 @@
 **Description:** `highScore.js` มี `getHighScore(id)` และ `submitScore(id, score)` (เก็บเฉพาะเมื่อสูงกว่าเดิม คืน true ถ้าเป็นสถิติใหม่) การ์ดในเมนูแสดง ★ คะแนน เมื่อเคยเล่นแล้ว
 
 **Acceptance criteria:**
-- [ ] คะแนนต่ำกว่าเดิมไม่ทับของเดิม
-- [ ] ค่าใน storage ที่เสียหายหรือไม่ใช่ตัวเลขถือเป็นยังไม่มีคะแนน ไม่ throw
-- [ ] กลับมาที่เมนูแล้วการ์ดแสดงคะแนนล่าสุด
+- [x] คะแนนต่ำกว่าเดิมไม่ทับของเดิม
+- [x] ค่าใน storage ที่เสียหายหรือไม่ใช่ตัวเลขถือเป็นยังไม่มีคะแนน ไม่ throw
+- [x] กลับมาที่เมนูแล้วการ์ดแสดงคะแนนล่าสุด
 
 **Verification:**
-- [ ] Tests: `npm test`
-- [ ] Manual: เกมทดลองเรียก `submitScore` แล้วกลับเมนู ดูการ์ด โหลดหน้าใหม่คะแนนยังอยู่
+- [x] Tests: `npm test`
+- [x] Manual: เกมทดลองเรียก `submitScore` แล้วกลับเมนู ดูการ์ด โหลดหน้าใหม่คะแนนยังอยู่
 
 **Dependencies:** Task 3
 **Files:** `src/shared/highScore.js`, `src/shared/highScore.test.js`, `src/menu/MenuScene.js`
 **Scope:** S
 
 ## Checkpoint A: ใช้งานบนเครื่องได้
-- [ ] Success Criteria 1-5 ใน SPEC ผ่าน
-- [ ] `npm test` และ `npm run build` ผ่าน
-- [ ] `src/games/` ว่าง ไม่มี folder ทดลองค้าง
+- [x] Success Criteria 1-5 ใน SPEC ผ่าน
+- [x] `npm test` และ `npm run build` ผ่าน
+- [x] `src/games/` ว่าง ไม่มี folder ทดลองค้าง
 
 ## Task 5: PWA
 **Description:** เพิ่ม vite-plugin-pwa: manifest (ชื่อ MicroFun, standalone, portrait, สี theme), icon 192 และ 512, service worker แบบ autoUpdate ที่ cache ไฟล์ build ทั้งหมด ปิดใน dev
