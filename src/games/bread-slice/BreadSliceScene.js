@@ -96,10 +96,7 @@ export class BreadSliceScene extends Phaser.Scene {
       yoyo: true,
       hold: 40,
       onComplete: () => {
-        if (!result) { // missed the bread: nothing cut, not counted
-          this.busy = false
-          return this.startSweep()
-        }
+        if (!result) return this.finish('พลาด!', 'เริ่มใหม่') // missed the bread: game over
         const { kept, dropped, droppedSide } = result
         this.dropPiece(dropped, textureX, droppedSide)
         this.piece = kept
@@ -132,10 +129,11 @@ export class BreadSliceScene extends Phaser.Scene {
     this.startSweep()
   }
 
-  finish() {
+  // busy stays true from cut(), so further taps are ignored until restart
+  finish(title = 'ตัดครบแล้ว!', buttonLabel = 'เล่นอีกครั้ง') {
     this.knife.setVisible(false)
-    this.add.text(this.cx, 440, 'ตัดครบแล้ว!', { ...TEXT_STYLE, fontSize: '72px' }).setOrigin(0.5)
-    this.add.text(this.cx, 1080, 'เล่นอีกครั้ง', {
+    this.add.text(this.cx, 440, title, { ...TEXT_STYLE, fontSize: '72px' }).setOrigin(0.5)
+    this.add.text(this.cx, 1080, buttonLabel, {
       fontFamily: FONT, fontSize: '48px', color: '#3b2412', backgroundColor: '#ffd166', padding: { x: 48, y: 20 }
     })
       .setOrigin(0.5)
