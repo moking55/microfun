@@ -50,6 +50,7 @@ Test:                                     npm test        (= node --test)
 index.html
 vite.config.js        ตั้งค่า PWA, base: './'
 public/               icon PWA 192 และ 512
+scripts/make-icons.js สร้าง icon ใหม่: node scripts/make-icons.js
 src/
   main.js             สร้าง Phaser.Game, ลงทะเบียน scene จาก registry
   registry.js         แปลงผล import.meta.glob เป็นรายการเกม

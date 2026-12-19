@@ -76,13 +76,13 @@
 **Description:** เพิ่ม vite-plugin-pwa: manifest (ชื่อ MicroFun, standalone, portrait, สี theme), icon 192 และ 512, service worker แบบ autoUpdate ที่ cache ไฟล์ build ทั้งหมด ปิดใน dev
 
 **Acceptance criteria:**
-- [ ] `dist/` มี manifest และ service worker
-- [ ] DevTools > Application แสดงว่า installable ไม่มี warning ของ manifest
-- [ ] เปิดผ่าน `npm run preview` แล้วตั้ง offline โหลดหน้าซ้ำได้
+- [x] `dist/` มี manifest และ service worker
+- [x] DevTools > Application แสดงว่า installable ไม่มี warning ของ manifest
+- [x] เปิดผ่าน `npm run preview` แล้วตั้ง offline โหลดหน้าซ้ำได้
 
 **Verification:**
-- [ ] Build: `npm run build`
-- [ ] Manual: `npm run preview` ตรวจ Application panel และโหมด offline
+- [x] Build: `npm run build`
+- [x] Manual: `npm run preview` ตรวจ Application panel และโหมด offline
 
 **Dependencies:** Task 1 (ทำหลัง Task 4 ตามลำดับ)
 **Files:** `vite.config.js`, `package.json`, `index.html`, `public/icon-192.png`, `public/icon-512.png`
