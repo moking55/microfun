@@ -6,7 +6,7 @@ const HEADER_H = 200
 const MARGIN = 32
 const GAP = 24
 const CARD_H = 300
-const TAP_SLOP = 10 // px a finger may move and still count as a tap, not a scroll
+const TAP_SLOP = 20 // game px (~10 CSS px on a phone at 720 wide) a finger may move and still count as a tap
 
 export class MenuScene extends Phaser.Scene {
   constructor() {

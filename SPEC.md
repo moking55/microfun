@@ -71,6 +71,8 @@ export default { title: 'ตัดขนมปัง', emoji: '🍞', scene: Bre
 - `emoji` = รูปบนการ์ดในเมนู ไม่ใส่ได้ จะใช้ 🎮 แทน
 - `<id>` = ชื่อ folder (kebab-case) ใช้เป็น scene key และ key ของ high score
 - `scene` = class ที่ extends `Phaser.Scene`
+- ส่งคะแนนด้วย `submitScore(this.scene.key, score)` ห้าม hardcode id (scene key = ชื่อ folder เสมอ copy folder แล้วคะแนนไม่ไปผิดการ์ด)
+- Listener ระดับ scene (`this.input.on('pointerup')`) ไม่ได้รับการแตะปุ่มกลับ เพราะปุ่มเรียก `stopPropagation()`
 - Folder ที่ export ผิดรูปแบบ: ข้าม ไม่แสดงในเมนู และ `console.warn` ชื่อ folder
 
 ## Code Style
