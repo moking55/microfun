@@ -1,7 +1,7 @@
 import Phaser from 'phaser'
 import { addBackButton } from '../../shared/backButton.js'
 import { FONT } from '../../shared/font.js'
-import { TOTAL_CUTS, cutPiece, sweepPeriod } from './slice.js'
+import { TOTAL_CUTS, cutPiece, SWEEP_PERIOD_MS } from './slice.js'
 import { THEMES } from './themes.js'
 import { LEVEL_COUNT, getUnlocked, completeLevel } from './progress.js'
 import { drawLevelSelect } from './levelSelect.js'
@@ -77,7 +77,7 @@ export class BreadSliceScene extends Phaser.Scene {
     if (!this.knife) return // level select screen
     if (this.sweeping) {
       const { width } = this.scale
-      const speed = (2 * width) / sweepPeriod(this.cuts) // px per ms
+      const speed = (2 * width) / SWEEP_PERIOD_MS // px per ms
       let x = this.knife.x + this.dir * speed * delta
       if (x >= width) { x = 2 * width - x; this.dir = -1 }
       if (x <= 0) { x = -x; this.dir = 1 }

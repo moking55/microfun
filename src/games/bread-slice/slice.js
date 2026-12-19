@@ -2,8 +2,7 @@
 // { start, width } in texture pixels.
 
 export const TOTAL_CUTS = 5
-const BASE_PERIOD_MS = 1600     // one full left-right-left knife sweep across the screen
-const SPEEDUP = 0.85            // each cut makes the sweep 15% faster
+export const SWEEP_PERIOD_MS = 2200 // one full left-right-left knife sweep across the screen, same for every cut
 
 // Cut `piece` at `offset` px from its left edge; the smaller part stays, a 50/50 cut keeps the left.
 // Returns null when the knife is not over the piece (a miss).
@@ -16,8 +15,4 @@ export function cutPiece(piece, offset) {
   return leftW <= rightW
     ? { kept: left, dropped: right, droppedSide: 'right' }
     : { kept: right, dropped: left, droppedSide: 'left' }
-}
-
-export function sweepPeriod(cutsDone) {
-  return BASE_PERIOD_MS * SPEEDUP ** cutsDone
 }

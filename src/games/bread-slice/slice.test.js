@@ -1,6 +1,6 @@
 import { test } from 'node:test'
 import assert from 'node:assert/strict'
-import { cutPiece, sweepPeriod } from './slice.js'
+import { cutPiece } from './slice.js'
 
 test('left part smaller: left kept, right dropped', () => {
   const r = cutPiece({ start: 0, width: 600 }, 200)
@@ -25,10 +25,4 @@ test('exact half keeps the left piece', () => {
 test('knife outside the piece or on its edge is a miss', () => {
   const piece = { start: 0, width: 600 }
   for (const offset of [-50, 0, 600, 700]) assert.equal(cutPiece(piece, offset), null)
-})
-
-test('sweep gets 15% faster per cut', () => {
-  assert.equal(sweepPeriod(0), 1600)
-  assert.ok(Math.abs(sweepPeriod(1) - 1360) < 1e-9)
-  assert.ok(sweepPeriod(4) < sweepPeriod(3))
 })
