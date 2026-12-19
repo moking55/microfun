@@ -9,7 +9,7 @@ import backgroundUrl from './assets/background.png'
 const BREAD_Y = 760         // top edge of the bread image on screen
 const LOAF_TOP = 57         // bread.png has transparent padding; the loaf itself spans y 57..162
 const LOAF_BOTTOM = 162
-const KNIFE_GAP = 12        // space between knife tip and loaf while sweeping
+const KNIFE_GAP = 90        // space between knife tip and loaf while sweeping
 const TEXT_STYLE = { fontFamily: FONT, color: '#ffffff', stroke: '#3b2412', strokeThickness: 8, padding: { y: 8 } }
 
 export class BreadSliceScene extends Phaser.Scene {
@@ -92,7 +92,7 @@ export class BreadSliceScene extends Phaser.Scene {
     this.tweens.add({
       targets: this.knife,
       y: BREAD_Y + LOAF_BOTTOM + 16,
-      duration: 90,
+      duration: 110, // longer drop now that the knife rests higher
       yoyo: true,
       hold: 40,
       onComplete: () => {
